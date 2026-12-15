@@ -496,6 +496,44 @@ func TestMCPClientIPIgnoresUntrustedForwardedHeader(t *testing.T) {
 	}
 }
 
+// Production runs the API on loopback behind nginx, which forwards the public
+// Host header. The SDK's DNS-rebinding guard answers that combination with 403
+// ("invalid Host header") after the token has already been accepted, so every
+// real client failed right after a successful OAuth flow while the loopback-only
+// tests above kept passing. This drives the endpoint the way the proxy does.
+func TestMCPEndpointAcceptsAPublicHostForwardedByTheProxy(t *testing.T) {
+	const origin = "https://dash.example.com"
+	t.Setenv("MCP_PUBLIC_ORIGIN", "")
+	t.Setenv("APP_ORIGIN", origin)
+
+	k := newKeyEnv(t)
+	srv := httptest.NewServer(k.router) // listens on 127.0.0.1, like mcsm-api
+	t.Cleanup(srv.Close)
+	e := &mcpEnv{keyEnv: k, server: srv, resource: origin + publicurl.MCPResourcePath}
+	e.grant = e.mkGrant(t, k.ownerID, []string{k.serverA}, store.AllMCPScopes()...)
+	e.token = e.mintToken(t, e.grant)
+
+	req, err := http.NewRequest(http.MethodPost, srv.URL+publicurl.MCPResourcePath, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"x","version":"1"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Host = "dash.example.com" // proxy_set_header Host $host
+	req.Header.Set("X-Forwarded-Proto", "https")
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	req.Header.Set("Authorization", "Bearer "+e.token)
+
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(res.Body)
+		t.Fatalf("want 200 for a proxied request with a valid token, got %d: %s", res.StatusCode, body)
+	}
+}
+
 // assertUnauthorized checks that a credential cannot even open a session.
 func assertUnauthorized(t *testing.T, e *mcpEnv, token string) {
 	t.Helper()

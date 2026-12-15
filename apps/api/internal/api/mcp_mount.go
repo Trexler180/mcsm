@@ -85,6 +85,14 @@ func mountMCP(r chi.Router, s *store.Store, urls publicurl.Config, operator mcps
 			// session; clients without that confirmation path fail closed.
 			Stateless:    true,
 			JSONResponse: true,
+			// The SDK's DNS-rebinding guard refuses any request that reached a
+			// loopback listener under a non-loopback Host, which is every request
+			// in production: the API listens on loopback and nginx forwards the
+			// public Host. The guard exists for unauthenticated local servers. Here
+			// it is redundant, because every request already carries a bearer
+			// token bound to the configured public origin (see requireMCPToken),
+			// and a rebound page has no such token to present.
+			DisableLocalhostProtection: true,
 		},
 	)
 
