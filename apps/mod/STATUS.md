@@ -1,6 +1,30 @@
 # Helper mod — build status
 
-## Fabric 1.1.0 builds (2026-12-16)
+## MCSM Helper 1.2.0
+
+| Server | Stable Minecraft versions targeted | Jar suffix | Directory |
+|---|---|---|---|
+| Spigot | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | `-bukkit` | `plugins` |
+| Paper | 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | `-bukkit` | `plugins` |
+| Purpur | 26.1.2, 26.2, 26.3, 26.4 | `-bukkit` | `plugins` |
+| Forge | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | `-forge` | `mods` |
+| NeoForge | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | `-neoforge` | `mods` |
+| Quilt | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | `-quilt` | `mods` |
+| Fabric | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | none | `mods` |
+
+Enable **MCSM helper** in the server's general settings and start or restart
+the server. Newly supported software requires opt-in. Fabric and Quilt require
+the matching Fabric API. Quilt requires Loader 0.30.2 or later. Vanilla
+has no mod or plugin loader. Some NeoForge dependencies are beta builds.
+See `platforms.properties` for the exact build inputs.
+
+The Bukkit plugin listens to Bukkit events and uses CraftServer to reach the
+native 26.x command and timing APIs. These builds target the listed server
+implementations only. The agent uses separate signed entries for each software
+and game version, even where entries share one plugin jar. Each managed copy
+is named `mcsm-helper.jar`. Changing platform reconciles the old location.
+
+### Building
 
 The targets are Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4.
 Each server needs Java 25 and Fabric API for its game version. Use Fabric
@@ -9,16 +33,16 @@ for 26.4. See [Fabric's game list](https://meta.fabricmc.net/v2/versions/game)
 and [API artifacts](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/).
 
 From `apps/mod` with a JDK 25 and Python 3.10 or later, run
-`python build_all.py`. It reads `targets.properties`, runs two clean builds
+`python build_all.py`. It reads `targets.properties` and `platforms.properties`, runs two clean builds
 and the tests for each target, and compares SHA-256 digests. Find the jars
-and unsigned candidate index under `build/release/1.1.0/`. To build just one
+and unsigned candidate index under `build/release/1.2.0/`. To build just one
 target, use `./gradlew clean build -Pminecraft_version=26.3` (PowerShell
 `.\gradlew.bat clean build '-Pminecraft_version=26.3'`). The default is 26.4.
 Individual jars land in `build/<game>/libs/`.
 
-Install only the matching jar as `mods/mcsm-helper.jar` alongside Fabric API.
+Install only one matching jar per server.
 The helper needs the launch environment from the agent to connect. Managed
-servers reconcile that path on startup, so use the [signed index](INDEX-FORMAT.md)
+servers reconcile the relevant path on startup, so use the [signed index](INDEX-FORMAT.md)
 for automatic installation. Building locally does not change deployed agents
 or replace the embedded 1.0.2 fallback for 26.2. CI rebuilds that fallback
 from its pinned source revision.

@@ -48,7 +48,7 @@ processResources {
 		minimumLoader: gameVersion == '26.4' ? '0.20.0' : '0.19.3']
 	inputs.properties metadata
 
-	filesMatching('fabric.mod.json') {
+	filesMatching(['fabric.mod.json', 'mcsm-helper.properties']) {
 		expand metadata
 	}
 }
@@ -80,4 +80,58 @@ tasks.withType(AbstractArchiveTask).configureEach {
 	// Gradle 9 — these are the replacements.)
 	dirPermissions { unix(0755) }
 	filePermissions { unix(0644) }
+}
+
+// Each platform gets only its own entrypoint and descriptor. Compile against
+// the same deobfuscated Minecraft that Loom resolved for the Fabric build.
+def platforms = new Properties()
+file('platforms.properties').withInputStream { platforms.load(it) }
+def (forge, eventBus, neo, fml, spigot, plugins, quilt) = platforms[gameVersion].split(',')
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = 'https://maven.minecraftforge.net/' } }
+		filter { includeGroup 'net.minecraftforge' }
+	}
+	exclusiveContent {
+		forRepository { maven { url = 'https://maven.neoforged.net/releases/' } }
+		filter { includeGroup 'net.neoforged'; includeGroup 'net.neoforged.fancymodloader' }
+	}
+	exclusiveContent {
+		forRepository { maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' } }
+		filter { includeGroup 'org.spigotmc' }
+	}
+	exclusiveContent {
+		forRepository { maven { url = 'https://maven.quiltmc.org/repository/release/' } }
+		filter { includeGroup 'org.quiltmc' }
+	}
+}
+def variants = [
+	bukkit: ["org.spigotmc:spigot-api:${gameVersion}-R0.1-${spigot}:shaded@jar"],
+	forge: ["net.minecraftforge:forge:${forge}:universal@jar",
+			"net.minecraftforge:javafmllanguage:${forge}@jar", "net.minecraftforge:eventbus:${eventBus}@jar"],
+	neoforge: ["net.neoforged:neoforge:${neo}:universal@jar",
+			"net.neoforged.fancymodloader:loader:${fml}@jar", "net.neoforged:bus:8.0.5@jar",
+			"net.neoforged:mergetool:2.0.0:api@jar"],
+]
+if (quilt != '-') {
+	variants.quilt = ["org.quiltmc:quilt-loader:${quilt}@jar"]
+}
+variants.each { platform, deps ->
+	def variant = sourceSets.create(platform)
+	deps.each { dependencies.add(variant.compileOnlyConfigurationName, it) }
+	variant.compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+	tasks.named(variant.processResourcesTaskName) {
+		def metadata = [version: project.version, minecraft: gameVersion]
+		inputs.properties metadata
+		expand metadata
+	}
+	def archive = tasks.register("${platform}Jar", Jar) {
+		archiveClassifier = platform
+		from(sourceSets.main.output) {
+			include 'com/mcsm/helper/core/**', 'com/mcsm/helper/minecraft/**', 'mcsm-helper.properties'
+			if (platform == 'quilt') include 'com/mcsm/helper/fabric/**'
+		}
+		from variant.output
+	}
+	tasks.named('assemble') { dependsOn archive }
 }

@@ -15,22 +15,43 @@ import (
 	"github.com/mcsm/agent/internal/helpermod"
 )
 
-// The helper mod is shipped inside the agent binary and installed into a
-// server's mods directory on start, so enabling it in the panel is all a user
-// has to do — there is no download step and no manual file copying.
-//
-// Two rules shape this code:
-//
-//  1. It is opt-in per server, and turning it off must actually remove the jar.
-//     Leaving a disabled mod on disk would be a lie, and the next start would
-//     silently reinstate it.
-//  2. Failing to install must never prevent a server from starting. Telemetry is
-//     worth less than someone's server coming up, so every failure here is
-//     reported as a console note and otherwise ignored.
+// An explicitly declared platform takes precedence. Only Fabric has legacy
+// detection for servers imported without a platform.
+func helperTarget(dir, platform string) (loader, folder string) {
+	switch platform {
+	case "paper", "purpur", "spigot":
+		return platform, "plugins"
+	case "fabric", "quilt", "forge", "neoforge":
+		return platform, "mods"
+	case "":
+		if hasFabricMarkers(dir) {
+			return "fabric", "mods"
+		}
+	}
+	return "", ""
+}
 
-// helperModRelPath is where the jar lives inside a server directory.
-func helperModRelPath() string {
-	return filepath.Join("mods", helperjar.FileName)
+// Both paths belong to the manager. Remove a copy from the old directory
+// when moving between plugins and mods, and both copies when disabling.
+// Never follow a server-controlled directory link outside this server.
+func removeHelper(dir, folder string) (bool, error) {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return false, err
+	}
+	defer root.Close()
+	name := filepath.Join(folder, helperjar.FileName)
+	info, err := root.Lstat(name)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, files.ErrNotRegular
+	}
+	return true, root.Remove(name)
 }
 
 // ensureHelperMod reconciles the helper jar in a server directory against
@@ -39,30 +60,30 @@ func helperModRelPath() string {
 // Returns a human-readable note for the console when something changed or went
 // wrong, and an empty string when there was nothing to say.
 func ensureHelperMod(dir, platform, mcVersion string, enabled bool, resolver *helpermod.Resolver) string {
-	target := filepath.Join(dir, helperModRelPath())
-
-	if !enabled {
-		// Remove rather than leave a stale copy: a user who disabled the mod
-		// expects it gone, and Fabric would otherwise keep loading it.
-		if err := os.Remove(target); err != nil {
-			if os.IsNotExist(err) {
-				return ""
-			}
+	loader, folder := helperTarget(dir, platform)
+	removed := false
+	for _, old := range []string{"mods", "plugins"} {
+		if enabled && old == folder {
+			continue
+		}
+		changed, err := removeHelper(dir, old)
+		if err != nil {
 			return "[mcsm] warning: could not remove helper mod: " + err.Error()
 		}
-		return "[mcsm] helper mod removed (disabled for this server)"
+		removed = removed || changed
 	}
-
-	if !supportsHelperMod(dir, platform) {
-		// Not an error: the mod is Fabric-only for now, and a Paper or vanilla
-		// server simply keeps using the log-scraping path.
+	if !enabled || loader == "" {
+		if removed {
+			return "[mcsm] helper mod removed (disabled for this server)"
+		}
 		return ""
 	}
+	target := filepath.Join(folder, helperjar.FileName)
 
 	ctx, cancel := context.WithTimeout(context.Background(), helperResolveTimeout)
 	defer cancel()
 
-	resolved, err := helperResolver(resolver).Resolve(ctx, "fabric", mcVersion)
+	resolved, err := helperResolver(resolver).Resolve(ctx, loader, mcVersion)
 
 	switch {
 	case err != nil:
@@ -76,10 +97,11 @@ func ensureHelperMod(dir, platform, mcVersion string, enabled bool, resolver *he
 		// Authoritatively nothing supports this version. Any installed jar is now
 		// wrong for this server, and Fabric treats an unsatisfied dependency as
 		// fatal — so a leftover jar would stop the server from booting.
-		if _, statErr := os.Stat(target); statErr == nil {
-			if err := os.Remove(target); err != nil {
-				return "[mcsm] warning: could not remove incompatible helper mod: " + err.Error()
-			}
+		changed, err := removeHelper(dir, folder)
+		if err != nil {
+			return "[mcsm] warning: could not remove incompatible helper mod: " + err.Error()
+		}
+		if changed {
 			return "[mcsm] helper mod removed (no build available for Minecraft " + describeVersion(mcVersion) + ")"
 		}
 		return "[mcsm] helper mod skipped (no build available for Minecraft " + describeVersion(mcVersion) + ")"
@@ -87,16 +109,16 @@ func ensureHelperMod(dir, platform, mcVersion string, enabled bool, resolver *he
 
 	// Read and written only inside the server directory: with isolation on,
 	// the server's own code can make mods/ a symlink to somewhere else.
-	current, err := fileSHA256(dir, helperModRelPath())
+	current, err := fileSHA256(dir, target)
 	if err == nil && current == resolved.SHA256 {
 		return "" // Already current; nothing to do and nothing to say.
 	}
 
-	if err := files.MkdirAllIn(dir, "mods", 0o755); err != nil {
-		return "[mcsm] warning: could not create mods directory: " + err.Error()
+	if err := files.MkdirAllIn(dir, folder, 0o755); err != nil {
+		return "[mcsm] warning: could not create helper directory: " + err.Error()
 	}
 
-	if err := files.WriteRegularAtomic(dir, helperModRelPath(), resolved.Data, 0o644); err != nil {
+	if err := files.WriteRegularAtomic(dir, target, resolved.Data, 0o644); err != nil {
 		return "[mcsm] warning: could not install helper mod: " + err.Error()
 	}
 
@@ -154,21 +176,7 @@ func describeVersion(mcVersion string) string {
 	return mcVersion
 }
 
-// supportsHelperMod reports whether this server can load the jar.
-//
-// The declared platform is trusted when present; imported servers often have no
-// platform recorded, so the directory is sniffed for Fabric's markers instead.
-func supportsHelperMod(dir, platform string) bool {
-	if platform == "fabric" {
-		return true
-	}
-	if platform != "" {
-		// A server that declares itself as something else is not Fabric, and
-		// dropping a Fabric mod into it would at best be ignored and at worst
-		// confuse a loader that scans mods/.
-		return false
-	}
-
+func hasFabricMarkers(dir string) bool {
 	for _, marker := range []string{"fabric-server-launch.jar", "fabric-server-launcher.jar"} {
 		if _, err := os.Stat(filepath.Join(dir, marker)); err == nil {
 			return true
@@ -180,7 +188,7 @@ func supportsHelperMod(dir, platform string) bool {
 	return false
 }
 
-// IsManagedMod reports whether a jar in a server's mods directory is the one the
+// IsManagedMod reports whether a jar in a server's mods or plugins directory is the one the
 // manager installs.
 //
 // Mod reconciliation uses this to avoid adopting the helper as a user-installed

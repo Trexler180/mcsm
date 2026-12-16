@@ -62,8 +62,8 @@ func (h *ServerHandlers) HelperModStatus(w http.ResponseWriter, r *http.Request)
 // SetHelperMod turns the helper mod on or off for a server.
 //
 // The change is recorded but not applied to a running server: installing or
-// removing a mod under a live JVM does nothing useful, because Fabric reads
-// mods/ once at boot. The response says so explicitly rather than leaving the
+// removing a mod under a live JVM does nothing useful, because the loader reads
+// plugins or mods at boot. The response says so explicitly rather than leaving the
 // user to wonder why nothing happened.
 func (h *ServerHandlers) SetHelperMod(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
@@ -83,12 +83,7 @@ func (h *ServerHandlers) SetHelperMod(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if *body.Enabled && !helperModCompatible(srv.Platform, srv.MCVersion) {
-		if srv.Platform != "fabric" {
-			writeError(w, http.StatusBadRequest, "the helper mod currently supports Fabric servers only")
-			return
-		}
-		writeError(w, http.StatusBadRequest,
-			"the helper mod requires Minecraft "+helperModMCSeries+"; this server runs "+srv.MCVersion)
+		writeError(w, http.StatusBadRequest, "no MCSM helper is available for this server software and Minecraft version")
 		return
 	}
 
@@ -108,7 +103,7 @@ func (h *ServerHandlers) SetHelperMod(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"enabled": *body.Enabled,
-		// Fabric reads mods/ once at boot, so the change lands on the next start.
+		// The loader scans its directory at boot, so the change lands on the next start.
 		// Restart now sends the current configuration to the agent, so a plain
 		// restart is genuinely enough — it did not used to be, which made this
 		// flag a lie.

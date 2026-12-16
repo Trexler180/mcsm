@@ -138,9 +138,8 @@ For a server, the agent:
 2. Keeps builds where `loader` matches, `minecraft_versions` contains the
    server's exact version, and `protocol_version` ≤ what the agent speaks.
 3. Picks the highest remaining `protocol_version`.
-4. Downloads, verifies `sha256`, caches by digest, installs.
-5. Falls back to the embedded build if any of that fails and the embedded build
-   covers the version.
+4. Downloads, verifies `sha256`, caches by digest and installs in `plugins/` for Bukkit servers or `mods/` for mod loaders.
+5. Only Fabric 26.2 can fall back to the embedded build.
 
 ## Failure semantics — important
 

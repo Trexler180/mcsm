@@ -114,10 +114,8 @@ type StartConfig struct {
 	// user's own runtime, so the agent must run it as-is and never auto-download
 	// or run an installer over it.
 	NoInstall bool `json:"no_install,omitempty"`
-	// HelperMod enables the manager's helper mod for this server: the agent
-	// installs the embedded jar into mods/ on start and the mod links back for
-	// structured telemetry and actions. Disabling it removes the jar again.
-	// Fabric-only for now; ignored on other platforms.
+	// HelperMod installs the matching plugin or mod at startup. Disabling it
+	// removes the managed copies and omits this launch's link credentials.
 	HelperMod bool `json:"helper_mod,omitempty"`
 }
 

@@ -150,3 +150,29 @@ func TestEveryStartPathUsesTheSharedBuilder(t *testing.T) {
 			"the import flags:\n  %s", strings.Join(offenders, "\n  "))
 	}
 }
+
+func TestHelperPlatformsAndExactVersions(t *testing.T) {
+	for _, tc := range []struct {
+		platform, version string
+		supported         bool
+	}{
+		{"fabric", "26.1", true}, {"fabric", "26.4", true}, {"fabric", "26.2.1", false},
+		{"paper", "26.1", false}, {"paper", "26.1.1", true}, {"purpur", "26.1.1", false},
+		{"purpur", "26.1.2", true}, {"spigot", "26.1", true}, {"forge", "26.2", true},
+		{"neoforge", "26.4", true}, {"quilt", "26.3", true}, {"quilt", "26.4", false},
+		{"vanilla", "26.2", false}, {"paper", "26.4-rc-1", false}, {"forge", "", false},
+	} {
+		s := fabricServer(`{"helper_mod":true}`)
+		s.Platform, s.MCVersion = tc.platform, tc.version
+		enabled := StartConfigForServer(s)["helper_mod"] == true
+		if enabled != tc.supported || HelperModCompatible(tc.platform, tc.version) != tc.supported {
+			t.Errorf("%s %s: supported=%v, config=%v", tc.platform, tc.version, tc.supported, enabled)
+		}
+		if HelperModEnabled(json.RawMessage(`{"import":{}}`), tc.platform, tc.version) {
+			t.Error("import unexpectedly opted in")
+		}
+		if tc.platform != "fabric" && HelperModEnabled(nil, tc.platform, tc.version) {
+			t.Error("unexpected automatic installation")
+		}
+	}
+}

@@ -1,4 +1,4 @@
-package com.mcsm.helper.fabric;
+package com.mcsm.helper.minecraft;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -15,10 +15,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class FabricAdapterTest {
+class MinecraftAdapterTest {
 	@Test
 	void metadataMatchesTheGameOnTheTestClasspath() throws Exception {
-		JsonObject mod = resource(FabricAdapter.class, "/fabric.mod.json");
+		JsonObject mod = resource(MinecraftAdapter.class, "/fabric.mod.json");
 		String game = resource(MinecraftServer.class, "/version.json").get("id").getAsString();
 		assertEquals(System.getProperty("mcsm.minecraft"), game);
 		assertEquals(System.getProperty("mcsm.version"), mod.get("version").getAsString());
@@ -38,7 +38,7 @@ class FabricAdapterTest {
 
 	@Test
 	void rejectedCommandKeepsOutputWithoutReportingSuccess() {
-		var capture = new FabricAdapter.CommandCapture();
+		var capture = new MinecraftAdapter.CommandCapture();
 		capture.sendSystemMessage(Component.literal("Unknown command"));
 		assertEquals(List.of("Unknown command"), capture.result().output());
 		assertFalse(capture.result().success());
@@ -48,7 +48,7 @@ class FabricAdapterTest {
 
 	@Test
 	void successfulZeroResultSurvivesOtherFailedBranches() {
-		var capture = new FabricAdapter.CommandCapture();
+		var capture = new MinecraftAdapter.CommandCapture();
 		capture.onSuccess(0);
 		capture.onFailure();
 		assertTrue(capture.result().success());

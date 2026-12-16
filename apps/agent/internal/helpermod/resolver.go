@@ -134,13 +134,13 @@ func (r *Resolver) Resolve(ctx context.Context, loader, mcVersion string) (*Reso
 			}
 			// Fall through to the embedded build: a download failure should cost
 			// the newest features, not the whole feature.
-			if !r.fallbackUsable(mcVersion) {
+			if !r.fallbackUsable(loader, mcVersion) {
 				return nil, fetchErr
 			}
 		}
 	}
 
-	if r.fallbackUsable(mcVersion) {
+	if r.fallbackUsable(loader, mcVersion) {
 		sum := sha256.Sum256(r.Fallback.Data)
 		return &Resolved{
 			Data:       r.Fallback.Data,
@@ -169,8 +169,9 @@ func (r *Resolver) Resolve(ctx context.Context, loader, mcVersion string) (*Reso
 // absence of a build is unproven.
 var ErrIndexUnavailable = errors.New("helpermod: could not consult the build index")
 
-func (r *Resolver) fallbackUsable(mcVersion string) bool {
-	return len(r.Fallback.Data) > 0 &&
+func (r *Resolver) fallbackUsable(loader, mcVersion string) bool {
+	// The offline jar is a Fabric build, even on hosts that also run other loaders.
+	return strings.EqualFold(loader, "fabric") && len(r.Fallback.Data) > 0 &&
 		r.Fallback.supports(mcVersion) &&
 		r.Fallback.ProtocolVersion <= r.MaxProtocol
 }

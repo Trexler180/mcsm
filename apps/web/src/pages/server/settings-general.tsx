@@ -276,14 +276,14 @@ export function GeneralSettings({ server, live, status, perms }: { server: Serve
         </div>
         <div className="setting">
           <div className="text">
-            <div className="name">MCSM helper mod</div>
+            <div className="name">MCSM helper</div>
             <div className="desc">
               {helper?.supported === false
-                ? `It doesn’t run on ${platformLabel(server.platform)} servers.`
-                : 'Adds tick timings, entity counts and dependable player actions. Installed and removed on the next start.'}
+                ? `No helper build is available for ${platformLabel(server.platform)} ${server.mc_version}.`
+                : 'Adds tick timings, entity counts and player actions. Changes take effect on the next start.'}
             </div>
           </div>
-          <Switch checked={d.helper_mod} onChange={(v) => set('helper_mod', v)} disabled={helper?.supported === false} label="Helper mod" />
+          <Switch checked={d.helper_mod} onChange={(v) => set('helper_mod', v)} disabled={helper?.supported === false} label="MCSM helper" />
         </div>
         <div className="setting">
           <div className="text">

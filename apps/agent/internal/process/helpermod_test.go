@@ -1,7 +1,12 @@
 package process
 
 import (
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -101,13 +106,12 @@ func TestEnsureHelperModDisabledIsQuietWhenAbsent(t *testing.T) {
 	}
 }
 
-// The mod is Fabric-only. Dropping it into a Paper or vanilla server would at
-// best be ignored, so it must not be written at all.
-func TestEnsureHelperModSkipsNonFabric(t *testing.T) {
-	for _, platform := range []string{"paper", "purpur", "vanilla", "forge", "neoforge"} {
+func TestEnsureHelperModNeverInstallsFabricFallbackOnOtherLoaders(t *testing.T) {
+	for _, platform := range []string{"paper", "purpur", "spigot", "vanilla", "forge", "neoforge", "quilt"} {
 		dir := t.TempDir()
-		if note := ensureHelperMod(dir, platform, "26.2", true, nil); note != "" {
-			t.Errorf("platform %s: got note %q, want silence", platform, note)
+		ensureHelperMod(dir, platform, "26.2", true, nil)
+		if _, err := os.Stat(filepath.Join(dir, "plugins", helperjar.FileName)); !os.IsNotExist(err) {
+			t.Errorf("%s installed Fabric as a plugin", platform)
 		}
 		if _, err := os.Stat(helperPath(dir)); !os.IsNotExist(err) {
 			t.Errorf("platform %s: jar was installed on an unsupported platform", platform)
@@ -241,5 +245,70 @@ func TestIsManagedMod(t *testing.T) {
 	}
 	if IsManagedMod("some-other-mod.jar") {
 		t.Error("a user mod must not be treated as manager-owned")
+	}
+}
+
+func TestHelperInstallAcrossPlatforms(t *testing.T) {
+	pub, key, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaders := []string{"fabric", "quilt", "forge", "neoforge", "spigot", "paper", "purpur"}
+	mux := http.NewServeMux()
+	server := httptest.NewTLSServer(mux)
+	defer server.Close()
+	index := helpermod.Index{SchemaVersion: helpermod.SchemaVersion}
+	for _, loader := range loaders {
+		payload := []byte("jar-" + loader)
+		sum := sha256.Sum256(payload)
+		index.Builds = append(index.Builds, helpermod.Build{
+			Loader: loader, MinecraftVersions: []string{"26.2"}, ModVersion: "1.2.0", ProtocolVersion: 1,
+			URL: server.URL + "/" + loader, SHA256: hex.EncodeToString(sum[:]), Size: int64(len(payload)),
+		})
+		mux.HandleFunc("/"+loader, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(payload) })
+	}
+	body, err := json.Marshal(index)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux.HandleFunc("/index", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(body) })
+	mux.HandleFunc("/index.sig", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(helpermod.SignIndex(key, body)) })
+	r := EmbeddedOnlyResolver()
+	r.IndexURL = server.URL + "/index"
+	r.HTTPClient = server.Client()
+	r.PublicKeys = []ed25519.PublicKey{pub}
+	dir := t.TempDir()
+	for _, loader := range append(loaders, "fabric", "paper") {
+		note := ensureHelperMod(dir, loader, "26.2", true, r)
+		want, other := "mods", "plugins"
+		if loader == "paper" || loader == "purpur" || loader == "spigot" {
+			want, other = other, want
+		}
+		data, err := os.ReadFile(filepath.Join(dir, want, helperjar.FileName))
+		if err != nil || string(data) != "jar-"+loader {
+			t.Fatalf("%s: %q, %v (%s)", loader, data, err, note)
+		}
+		if _, err := os.Stat(filepath.Join(dir, other, helperjar.FileName)); !os.IsNotExist(err) {
+			t.Fatalf("stale copy in %s", other)
+		}
+	}
+	ensureHelperMod(dir, "paper", "26.2", false, r)
+	if _, err := os.Stat(filepath.Join(dir, "plugins", helperjar.FileName)); !os.IsNotExist(err) {
+		t.Fatal("plugin left after disable")
+	}
+}
+
+func TestHelperCleanupConfinedToServer(t *testing.T) {
+	dir, outside := t.TempDir(), t.TempDir()
+	target := filepath.Join(outside, helperjar.FileName)
+	if err := os.WriteFile(target, []byte("unrelated"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(dir, "plugins")); err != nil {
+		t.Skip("directory links unavailable")
+	}
+	ensureHelperMod(dir, "paper", "26.2", false, nil)
+	if _, err := os.Stat(target); err != nil {
+		t.Fatal("removed a file outside server root")
 	}
 }

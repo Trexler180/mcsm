@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[62,)"
+license="MIT"
+
+[[mods]]
+modId="mcsm_helper"
+version="${version}"
+displayName="MCSM Helper"
+description="Server telemetry and actions for MCSM."
+displayTest="IGNORE_ALL_VERSION"
+[[dependencies.mcsm_helper]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft}]"
+ordering="NONE"
+side="SERVER"

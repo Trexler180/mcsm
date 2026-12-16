@@ -16,43 +16,22 @@ unset HELPER_SIGNING_KEY
 # Refuse to start a new history if the old branch disappears. Only the first
 # release can create the branch. A concurrent update causes a non-fast-forward.
 parents=()
+previous=()
 if [[ $tag != helper-v1.1.0 ]]; then
     git fetch --depth=1 origin refs/heads/helper-index
     parents=(-p "$(git rev-parse FETCH_HEAD)")
     git show FETCH_HEAD:versions.json > previous.json
     git show FETCH_HEAD:versions.json.sig > previous.json.sig
     "$tool" verify -pubkey "$pub" previous.json
+    previous=(--previous previous.json)
 fi
 
-python3 - "$dist" "$version" <<'PY'
-from pathlib import Path
-import hashlib, json, sys
-dist, version = Path(sys.argv[1]), sys.argv[2]
-path = dist / "versions.json"
-index = json.loads(path.read_bytes())
-targets = [line.split("=")[0] for line in Path("apps/mod/targets.properties").read_text().splitlines()
-           if line and not line.startswith("#")]
-expected = []
-for game in targets:
-    jar = dist / f"mcsm-helper-{game}-{version}.jar"
-    expected.append(dict(mod_version=version, loader="fabric", minecraft_versions=[game],
-                         protocol_version=1, size=jar.stat().st_size,
-                         sha256=hashlib.sha256(jar.read_bytes()).hexdigest(),
-                         url=f"https://github.com/Trexler180/mcsm/releases/download/helper-v{version}/{jar.name}"))
-if not expected or index != {"schema_version": 1, "builds": expected} or len(list(dist.glob("*.jar"))) != len(expected):
-    sys.exit("Release assets do not match the index")
-if version != "1.1.0":
-    old = json.loads(Path("previous.json").read_bytes())["builds"]
-    if any(b["mod_version"] == version for b in old):
-        sys.exit("This helper version has already been published")
-    index["builds"].extend(old)
-    path.write_bytes((json.dumps(index, indent=2) + "\n").encode())
-PY
+python3 apps/mod/build_all.py --verify "$dist" "${previous[@]}"
 
 # Compare the actual GitHub uploads before signing. Never overwrite an asset.
 gh release create "$tag" "$dist"/*.jar --draft --verify-tag --latest=false \
     --title "MCSM Helper $version" \
-    --notes "Server-side Fabric helper. Use only the jar matching your Minecraft version, with Java 25 and Fabric API."
+    --notes "Server-side helper for Java 25. Use the Bukkit plugin for Spigot, Paper or Purpur. For mods choose the matching Forge, NeoForge or Quilt jar, or the unsuffixed Fabric jar. Fabric and Quilt require Fabric API. Check versions.json for exact supported combinations."
 gh release download "$tag" --pattern '*.jar' --dir downloaded
 for jar in "$dist"/*.jar; do
     cmp "$jar" "downloaded/${jar##*/}"

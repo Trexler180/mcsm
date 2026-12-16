@@ -15,7 +15,13 @@ import (
 // mustBeInside fails the test unless p is base itself or under base.
 func mustBeInside(t *testing.T, base, p string) {
 	t.Helper()
-	rel, err := filepath.Rel(base, p)
+	// Windows CI can spell the temp directory with an 8.3 alias. Resolve
+	// expands that alias, so compare against the same physical directory.
+	canonical, err := filepath.EvalSymlinks(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(canonical, p)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		t.Fatalf("resolved path %q escapes base %q", p, base)
 	}
