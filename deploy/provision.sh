@@ -36,6 +36,7 @@ AGENT_UNIT=mcsm-agent.service
 API_LOCAL=http://127.0.0.1:8081
 DASHBOARD_SNIPPET=/etc/nginx/snippets/mcsm-dashboard.conf
 API_DROPIN=systemd/mcsm-api.service.d/20-provisioned.conf
+HELPER_DROPIN=systemd/mcsm-agent.service.d/40-helper.conf
 # Server isolation: Minecraft servers run as SERVER_USER, started through
 # LAUNCHER, a helper that can switch to that user and no other.
 SERVER_USER=mcsm-mc
@@ -100,6 +101,7 @@ manifest() {
     echo "api-env|$API_DROPIN|$R/etc/systemd/system/$API_UNIT.d/20-provisioned.conf|0644"
     echo "reboot|systemd/mcsm-agent.service.d/20-allow-reboot.conf|$R/etc/systemd/system/$AGENT_UNIT.d/20-allow-reboot.conf|0644"
     echo "isolation|systemd/mcsm-agent.service.d/30-isolation.conf|$R/etc/systemd/system/$AGENT_UNIT.d/30-isolation.conf|0644"
+    echo "helper|$HELPER_DROPIN|$R/etc/systemd/system/$AGENT_UNIT.d/40-helper.conf|0644"
     echo "api-hardening|systemd/mcsm-api.service.d/30-hardening.conf|$R/etc/systemd/system/$API_UNIT.d/30-hardening.conf|0644"
     if polkit_legacy; then
         echo "reboot|polkit/50-mcsm-reboot.pkla|$R/etc/polkit-1/localauthority/50-local.d/50-mcsm-reboot.pkla|0644"
@@ -144,7 +146,7 @@ unit_env_is() { # unit NAME=VALUE
     local pid
     pid=$(systemctl show "$1" -p MainPID --value 2>/dev/null || echo 0)
     [ -n "$pid" ] && [ "$pid" != 0 ] || return 1
-    tr '\0' '\n' < "$PROC/$pid/environ" 2>/dev/null | grep -qx "$2"
+    tr '\0' '\n' < "$PROC/$pid/environ" 2>/dev/null | grep -Fqx -- "$2"
 }
 
 http_code() {
@@ -361,6 +363,11 @@ check() {
 
     unit_env_is "$AGENT_UNIT" "AGENT_ALLOW_REBOOT=1" ||
         bad "reboot: the running agent does not have AGENT_ALLOW_REBOOT=1 (restart pending?)"
+    local setting
+    while IFS= read -r setting; do
+        unit_env_is "$AGENT_UNIT" "$setting" ||
+            bad "helper: the running agent has an unexpected ${setting%%=*} (restart pending or override)"
+    done < <(sed -n 's/^Environment=//p' "$HERE/$HELPER_DROPIN")
     # polkit notices a new rule file asynchronously, so right after an apply
     # the answer gets a few seconds to settle before it counts.
     local answer i
@@ -395,7 +402,7 @@ check() {
     fi
 
     if [ "$problems" -eq 0 ]; then
-        say "ok: host matches the repo (nginx, api-env, api-hardening, reboot, isolation, ssh-watchdog, boot)"
+        say "ok: host matches the repo (nginx, api-env, api-hardening, reboot, isolation, helper, ssh-watchdog, boot)"
         return 0
     fi
     say "$problems problem(s); deploy with -Provision to converge"
@@ -496,7 +503,7 @@ apply() {
         fi
     fi
 
-    if changed api-env || changed api-hardening || changed reboot || changed isolation || changed ssh-watchdog; then
+    if changed api-env || changed api-hardening || changed reboot || changed isolation || changed helper || changed ssh-watchdog; then
         systemctl daemon-reload || { bad "systemd: daemon-reload failed"; failed=1; }
     fi
     if [ -n "$(ssh_unit)" ]; then
@@ -509,7 +516,7 @@ apply() {
         say "api: restarting $API_UNIT"
         systemctl restart "$API_UNIT" || { bad "api-env: $API_UNIT failed to restart"; failed=1; }
     fi
-    if changed reboot || changed isolation || [ "$ISOLATION_CHANGED" = 1 ]; then
+    if changed reboot || changed isolation || changed helper || [ "$ISOLATION_CHANGED" = 1 ]; then
         # Minecraft servers keep running across an agent restart (KillMode=process);
         # the ones already running stay as they were until their next start.
         say "agent: restarting $AGENT_UNIT"

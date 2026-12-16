@@ -1,0 +1,60 @@
+name: Publish MCSM Helper
+on:
+  push:
+    tags: ['helper-v*']
+
+permissions:
+  contents: read
+concurrency:
+  group: helper-releases
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Trexler180/mcsm'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify tag and reproduce every target
+        working-directory: apps/mod
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          test "$GITHUB_REF_NAME" = "helper-v$version"
+          python3 build_all.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helper-jars
+          path: apps/mod/build/release/*/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: helper-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: helper-jars
+          path: dist
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/agent/go.mod
+          cache: false
+      - name: Compile index verifier
+        working-directory: apps/agent
+        run: go build -o "$RUNNER_TEMP/helper-index" ./cmd/helper-index
+      - name: Verify assets, sign and advance the public index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HELPER_SIGNING_KEY: ${{ secrets.HELPER_SIGNING_KEY }}
+        run: bash apps/mod/publish.sh

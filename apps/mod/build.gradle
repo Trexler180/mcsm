@@ -5,8 +5,17 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+def targets = new Properties()
+file('targets.properties').withInputStream { targets.load(it) }
+def gameVersion = project.minecraft_version
+def fabricApi = targets.getProperty(gameVersion)
+if (!fabricApi) {
+	throw new GradleException("Unsupported Minecraft version ${gameVersion}. Choose from ${targets.keySet().sort()}")
+}
+layout.buildDirectory = layout.projectDirectory.dir("build/${gameVersion}")
+
 base {
-	archivesName = project.archives_base_name
+	archivesName = "${project.archives_base_name}-${gameVersion}"
 }
 
 repositories {
@@ -21,7 +30,7 @@ loom {
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
 
 	testImplementation platform('org.junit:junit-bom:5.11.4')
 	testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -35,11 +44,12 @@ dependencies {
 // FabricMC/fabric-example-mod `26.2` branch.
 
 processResources {
-	def version = project.version
-	inputs.property 'version', version
+	def metadata = [version: project.version, minecraft: gameVersion,
+		minimumLoader: gameVersion == '26.4' ? '0.20.0' : '0.19.3']
+	inputs.properties metadata
 
 	filesMatching('fabric.mod.json') {
-		expand 'version': version
+		expand metadata
 	}
 }
 
@@ -55,13 +65,12 @@ java {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	systemProperty 'mcsm.minecraft', gameVersion
+	systemProperty 'mcsm.version', project.version
 }
 
 // ── Reproducible output ─────────────────────────────────────────────────────
-// The built jar is committed to the repository and CI verifies it by hash, so
-// byte-for-byte determinism is a hard requirement, not a nicety. Without these,
-// jars embed build timestamps and entry order varies, and the CI gate becomes
-// unfalsifiable.
+// Signed index entries identify the exact jar bytes by SHA-256.
 tasks.withType(AbstractArchiveTask).configureEach {
 	preserveFileTimestamps = false
 	reproducibleFileOrder = true
@@ -71,25 +80,4 @@ tasks.withType(AbstractArchiveTask).configureEach {
 	// Gradle 9 — these are the replacements.)
 	dirPermissions { unix(0755) }
 	filePermissions { unix(0644) }
-}
-
-// ── Embed into the agent ────────────────────────────────────────────────────
-// The agent embeds this jar with go:embed, which can only read files inside its
-// own package directory — hence copying rather than referencing across the tree.
-// The filename is intentionally version-free and stable so upgrading a server's
-// helper is an overwrite, not an accumulation of stale jars.
-def agentEmbedDir = layout.projectDirectory.dir('../agent/internal/helperjar')
-
-tasks.register('installToAgent', Copy) {
-	group = 'mcsm'
-	description = 'Copy the built jar into the agent package so go:embed picks it up.'
-	dependsOn tasks.named('jar')
-	from tasks.named('jar').map { it.archiveFile }
-	into agentEmbedDir
-	rename { 'mcsm-helper.jar' }
-}
-
-// `gradle build` alone should leave the tree ready to commit.
-tasks.named('build') {
-	finalizedBy tasks.named('installToAgent')
 }
