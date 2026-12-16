@@ -2,6 +2,424 @@
   "schema_version": 1,
   "builds": [
     {
+      "mod_version": "1.2.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1-1.2.0.jar",
+      "sha256": "e1f54868add4eb2a842423564c9445c2de5ab5a05c8957fa669c1b68d8004aac",
+      "size": 55920
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "forge",
+      "minecraft_versions": [
+        "26.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1-1.2.0-forge.jar",
+      "sha256": "866f62b37f71f3c0cac04e5e200c6d72a9f2d835e9ed20675053ffac47999825",
+      "size": 53188
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "neoforge",
+      "minecraft_versions": [
+        "26.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1-1.2.0-neoforge.jar",
+      "sha256": "d97b31c925e29c97637d7e6a8f1e89fe1a9739e6f1da4935295373a32d71ee1d",
+      "size": 53159
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "spigot",
+      "minecraft_versions": [
+        "26.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1-1.2.0-bukkit.jar",
+      "sha256": "96dee0d1792bd8a324f93678ac18cc17ebf530adf01de3600e4206ee37affba1",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "quilt",
+      "minecraft_versions": [
+        "26.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1-1.2.0-quilt.jar",
+      "sha256": "81fb9e8523eac76a77b610d2ddfb4468e5fad6cb8cc3f15d6cfb34ae50c8e38e",
+      "size": 54719
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.1-1.2.0.jar",
+      "sha256": "125879de479edc7c2fa6c3d217f7dad96c5519fbac549d9d29aabfecb82ee097",
+      "size": 55924
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "forge",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.1-1.2.0-forge.jar",
+      "sha256": "c55ec8983ec1aec0d5aff2b9c98230a256e3fb9a1987fde6738dbea21a6b99b6",
+      "size": 53191
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "neoforge",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.1-1.2.0-neoforge.jar",
+      "sha256": "fb39c3b9b8af1f2450f48733a33b2d6a9ddf79277db418a844d7ecbb3a611c74",
+      "size": 53163
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "spigot",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.1-1.2.0-bukkit.jar",
+      "sha256": "c6116dabb641ae0cf63d81a2763e51cd48a7f8be7320bff2eb7f41cf560c1626",
+      "size": 53519
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "paper",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.1-1.2.0-bukkit.jar",
+      "sha256": "c6116dabb641ae0cf63d81a2763e51cd48a7f8be7320bff2eb7f41cf560c1626",
+      "size": 53519
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "quilt",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.1-1.2.0-quilt.jar",
+      "sha256": "c20f37d75bebd7612c91a9ff8f9dae836f4a71b23e7495aebebf3cc49c0445f6",
+      "size": 54722
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0.jar",
+      "sha256": "e43d0734fc99612b20f1166f50ebede18b46d9729cdeb55c8ed78d015d431295",
+      "size": 55923
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "forge",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0-forge.jar",
+      "sha256": "58dccc59dbfdaaec1ca74842b91b35f6f3eb071e249977e2b04fc685843dcbf8",
+      "size": 53190
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "neoforge",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0-neoforge.jar",
+      "sha256": "122bdce202f474bbdf2b76052cb5195d7412072d206c6ba7bb297560249eae62",
+      "size": 53161
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "spigot",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0-bukkit.jar",
+      "sha256": "bcfbff5a8cd8afc3e198da0f6a5a94d2e7488560f97d6908f3f0ef1f77c1bde6",
+      "size": 53518
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "paper",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0-bukkit.jar",
+      "sha256": "bcfbff5a8cd8afc3e198da0f6a5a94d2e7488560f97d6908f3f0ef1f77c1bde6",
+      "size": 53518
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "purpur",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0-bukkit.jar",
+      "sha256": "bcfbff5a8cd8afc3e198da0f6a5a94d2e7488560f97d6908f3f0ef1f77c1bde6",
+      "size": 53518
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "quilt",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.1.2-1.2.0-quilt.jar",
+      "sha256": "4908ac3e22349af9a190c2ed4649dcf21a7d8039849d12a1986a98c4b4ca9303",
+      "size": 54721
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0.jar",
+      "sha256": "e0c86c5ab615d7b166baced7cade34398f9ae90bdf5d625c7c16d20319379e08",
+      "size": 55919
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "forge",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0-forge.jar",
+      "sha256": "b376ce0854f48ea2cf9956f329a5320c21506ddacc72ba0b535d729fbad5dcb6",
+      "size": 53187
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "neoforge",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0-neoforge.jar",
+      "sha256": "93053da0de0eedaafedeaeb622fbdd12d8528c0e7f202a39717231dab449c6df",
+      "size": 53158
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "spigot",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0-bukkit.jar",
+      "sha256": "34ff418833f1e228314bdef215417c7b4147c6fe05a402e80b90552761455f1b",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "paper",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0-bukkit.jar",
+      "sha256": "34ff418833f1e228314bdef215417c7b4147c6fe05a402e80b90552761455f1b",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "purpur",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0-bukkit.jar",
+      "sha256": "34ff418833f1e228314bdef215417c7b4147c6fe05a402e80b90552761455f1b",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "quilt",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.2-1.2.0-quilt.jar",
+      "sha256": "2f1fc1c85bba20b706d641e8d08c5c83e73e51f2be5fcebe7ccde92ef5f5add0",
+      "size": 54718
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0.jar",
+      "sha256": "b0b2fbc86353382b52ce009588c08971f71da7e5ea5d11d582ed98037ff222f9",
+      "size": 55919
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "forge",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0-forge.jar",
+      "sha256": "ada7e63f89e613a55c020a2d98127f9cd34db37e4955feaa391938af862af745",
+      "size": 53188
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "neoforge",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0-neoforge.jar",
+      "sha256": "55ae546e240c0a398bd864ec714bc2b9a83b6fd4a3159fd7345e78b6667a4449",
+      "size": 53159
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "spigot",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0-bukkit.jar",
+      "sha256": "320a9dca91784c9aac8641da0d02714ec5f1314d7aed6c655944353aea3e15de",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "paper",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0-bukkit.jar",
+      "sha256": "320a9dca91784c9aac8641da0d02714ec5f1314d7aed6c655944353aea3e15de",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "purpur",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0-bukkit.jar",
+      "sha256": "320a9dca91784c9aac8641da0d02714ec5f1314d7aed6c655944353aea3e15de",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "quilt",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.3-1.2.0-quilt.jar",
+      "sha256": "f3627e1cc068a8c27a5e1634378857745a1ada13ed75ba99d4c85fbae1529b3e",
+      "size": 54719
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.4-1.2.0.jar",
+      "sha256": "137b9d32ed228c260cfc0d194032bd8aa1fbf6e4d6aa541c0af75a5f8b0e2f39",
+      "size": 55918
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "forge",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.4-1.2.0-forge.jar",
+      "sha256": "013f7dab45916ce9e71b9e5dccf100e43ad4d4ee6ba86bce81fb485d12e800a1",
+      "size": 53188
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "neoforge",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.4-1.2.0-neoforge.jar",
+      "sha256": "35fd94e7894067f158054a34ef18660fd3993c97b7316f4060464927446251c2",
+      "size": 53160
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "spigot",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.4-1.2.0-bukkit.jar",
+      "sha256": "21be9d9fbf69ebdf3cdba0fca5d2fe72ab87604d9145feff53e99072a737cfb4",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "paper",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.4-1.2.0-bukkit.jar",
+      "sha256": "21be9d9fbf69ebdf3cdba0fca5d2fe72ab87604d9145feff53e99072a737cfb4",
+      "size": 53517
+    },
+    {
+      "mod_version": "1.2.0",
+      "loader": "purpur",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.2.0/mcsm-helper-26.4-1.2.0-bukkit.jar",
+      "sha256": "21be9d9fbf69ebdf3cdba0fca5d2fe72ab87604d9145feff53e99072a737cfb4",
+      "size": 53517
+    },
+    {
       "mod_version": "1.1.0",
       "loader": "fabric",
       "minecraft_versions": [
