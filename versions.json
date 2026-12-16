@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "builds": [
+    {
+      "mod_version": "1.1.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.1.0/mcsm-helper-26.1-1.1.0.jar",
+      "sha256": "9641aea5e5eb26cab93a5907e9059b6e92b8bc724e4d63af8c20338113d3caad",
+      "size": 53231
+    },
+    {
+      "mod_version": "1.1.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.1.1"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.1.0/mcsm-helper-26.1.1-1.1.0.jar",
+      "sha256": "dcc2c9df74cb08def9f639d9d3e34079bad3f87547027b411741cf32ffbcaa4c",
+      "size": 53233
+    },
+    {
+      "mod_version": "1.1.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.1.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.1.0/mcsm-helper-26.1.2-1.1.0.jar",
+      "sha256": "59654a5859dcb7d9679322729e6ec20e8321baad09fff70a512d6259a8317b40",
+      "size": 53233
+    },
+    {
+      "mod_version": "1.1.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.2"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.1.0/mcsm-helper-26.2-1.1.0.jar",
+      "sha256": "d3f416ab39a6589276be3e2dabb65ea7ceb2ea6ac92ec8a227abcadda30769cc",
+      "size": 53230
+    },
+    {
+      "mod_version": "1.1.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.3"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.1.0/mcsm-helper-26.3-1.1.0.jar",
+      "sha256": "2815e9851b77bcd675ed8f945ae3591aee9a6b76fea3de571fd9ee91ead38d6e",
+      "size": 53230
+    },
+    {
+      "mod_version": "1.1.0",
+      "loader": "fabric",
+      "minecraft_versions": [
+        "26.4"
+      ],
+      "protocol_version": 1,
+      "url": "https://github.com/Trexler180/mcsm/releases/download/helper-v1.1.0/mcsm-helper-26.4-1.1.0.jar",
+      "sha256": "3eb6be4d2ae9d26bee75bdfd47a3338b2a6d81647b18c2c25b5aaadb7ae362d6",
+      "size": 53229
+    }
+  ]
+}
