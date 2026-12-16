@@ -35,7 +35,9 @@ public final class McsmHelper implements ModInitializer {
 		}
 
 		LOGGER.info("MCSM helper: linking to agent for server {}", config.get().serverId());
-		FabricAdapter.install(config.get(), FabricLoader.getInstance(), LOGGER, c -> client = c);
+		String version = FabricLoader.getInstance().getModContainer("fabricloader")
+				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+		FabricAdapter.install(config.get(), "fabric", version, c -> client = c);
 	}
 
 	/** The active link, if any. Exposed for diagnostics. */

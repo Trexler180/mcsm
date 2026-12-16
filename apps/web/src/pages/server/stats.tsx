@@ -275,7 +275,7 @@ function StatsBody({ server, days, stats, history }: { server: Server; days: Per
 function NoTicks() {
   return (
     <div className="chart t3 small" style={{ height: 170, display: 'grid', placeItems: 'center', textAlign: 'center', padding: '0 24px' }}>
-      Tick timings come from the MCSM helper mod, which runs on Fabric servers. They show up here once it’s installed and the server has run for a while.
+      Tick timings come from the MCSM helper plugin or mod. They show up here once it’s installed and the server has run for a while.
     </div>
   )
 }

@@ -1,0 +1,6 @@
+name: MCSMHelper
+version: '${version}'
+main: com.mcsm.helper.bukkit.HelperPlugin
+api-version: '26.1'
+load: POSTWORLD
+description: Server telemetry and actions for MCSM.

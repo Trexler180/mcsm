@@ -70,23 +70,29 @@ func applyImportConfig(cfg map[string]any, settings json.RawMessage) {
 	}
 }
 
-// HelperModMCSeries mirrors the agent's constant and the jar's own
-// fabric.mod.json. All three must move together.
-const HelperModMCSeries = "26.2"
+// HelperModMCSeries is descriptive only. Never install based on a prefix.
+const HelperModMCSeries = "26.x"
 
-// HelperModCompatible reports whether the shipped jar can load on a server.
-//
-// Fabric Loader treats an unsatisfied dependency as fatal, so enabling the mod
-// on the wrong Minecraft version would prevent that server from starting at
-// all. The agent enforces this too; checking here as well is what lets the UI
-// explain why the option is unavailable instead of accepting a toggle that
-// silently does nothing.
+// Only offer combinations present in the release matrix. The agent still
+// requires a signed entry matching both the loader and exact game version.
 func HelperModCompatible(platform, mcVersion string) bool {
-	if platform != "fabric" {
+	v := strings.TrimSpace(mcVersion)
+	switch v {
+	case "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4":
+	default:
 		return false
 	}
-	v := strings.TrimSpace(mcVersion)
-	return v == HelperModMCSeries || strings.HasPrefix(v, HelperModMCSeries+".")
+	switch platform {
+	case "fabric", "forge", "neoforge", "spigot":
+		return true
+	case "paper":
+		return v != "26.1"
+	case "purpur":
+		return v != "26.1" && v != "26.1.1"
+	case "quilt":
+		return v != "26.4"
+	}
+	return false
 }
 
 // HelperModEnabled reports whether a server should run the manager's helper mod.
@@ -96,6 +102,9 @@ func HelperModCompatible(platform, mcVersion string) bool {
 // an imported directory is somebody's existing, possibly curated instance, and
 // adding a jar to it without being asked is not ours to do.
 func HelperModEnabled(settings json.RawMessage, platform, mcVersion string) bool {
+	if !HelperModCompatible(platform, mcVersion) {
+		return false
+	}
 	var s struct {
 		HelperMod *bool           `json:"helper_mod"`
 		Import    json.RawMessage `json:"import"`
@@ -106,12 +115,7 @@ func HelperModEnabled(settings json.RawMessage, platform, mcVersion string) bool
 		}
 	}
 
-	// Only default it on where it can actually load. The agent independently
-	// refuses to install onto an incompatible version, so a wrong default here
-	// would be inert rather than dangerous — but it would still show the user a
-	// switch that claims something untrue.
-	if !HelperModCompatible(platform, mcVersion) {
-		return false
-	}
-	return len(s.Import) == 0
+	// Keep the existing Fabric default. All newly supported platforms are
+	// opt-in, including servers created before their helper was available.
+	return platform == "fabric" && len(s.Import) == 0
 }

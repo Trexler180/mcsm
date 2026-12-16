@@ -733,9 +733,7 @@ export const api = {
       get<VersionMigration[]>(`/servers/${id}/migrations?limit=${limit}`),
     migration: (id: string, runId: string) =>
       get<VersionMigration>(`/servers/${id}/migrations/${runId}`),
-    // Helper mod: the manager ships the jar inside the agent and installs it
-    // into the server's mods folder on start, so this is a toggle rather than
-    // an upload. Takes effect on the next restart.
+    // The agent reconciles the matching plugin or mod on the next start.
     helperMod: (id: string) =>
       get<{
         enabled: boolean;

@@ -1,4 +1,4 @@
-package com.mcsm.helper.fabric;
+package com.mcsm.helper.minecraft;
 
 import org.junit.jupiter.api.Test;
 

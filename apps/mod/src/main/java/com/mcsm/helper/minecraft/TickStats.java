@@ -1,4 +1,4 @@
-package com.mcsm.helper.fabric;
+package com.mcsm.helper.minecraft;
 
 /**
  * Rolling tick-rate accounting.
