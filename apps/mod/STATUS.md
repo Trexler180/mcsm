@@ -1,11 +1,37 @@
 # Helper mod — build status
 
-Last updated 2026-07-30. Design rationale is in `DECISIONS.md`; the wire contract
-is in `PROTOCOL.md`.
+## Fabric 1.1.0 builds (2026-12-16)
+
+The targets are Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4.
+Each server needs Java 25 and Fabric API for its game version. Use Fabric
+Loader 0.20.1 for all six. The minimum is 0.19.3 through 26.3 and 0.20.0
+for 26.4. See [Fabric's game list](https://meta.fabricmc.net/v2/versions/game)
+and [API artifacts](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/).
+
+From `apps/mod` with a JDK 25 and Python 3.10 or later, run
+`python build_all.py`. It reads `targets.properties`, runs two clean builds
+and the tests for each target, and compares SHA-256 digests. Find the jars
+and unsigned candidate index under `build/release/1.1.0/`. To build just one
+target, use `./gradlew clean build -Pminecraft_version=26.3` (PowerShell
+`.\gradlew.bat clean build '-Pminecraft_version=26.3'`). The default is 26.4.
+Individual jars land in `build/<game>/libs/`.
+
+Install only the matching jar as `mods/mcsm-helper.jar` alongside Fabric API.
+The helper needs the launch environment from the agent to connect. Managed
+servers reconcile that path on startup, so use the [signed index](INDEX-FORMAT.md)
+for automatic installation. Building locally does not change deployed agents
+or replace the embedded 1.0.2 fallback for 26.2. CI rebuilds that fallback
+from its pinned source revision.
+
+Minecraft 26.4 removed `Commands.getDispatcher()`. The shared adapter now
+captures output through `CommandSource` and success through `withCallback`
+on all six targets. Protocol 1 and the shared fixtures are unchanged.
+The checks exercise the game metadata and command capture on each game
+classpath. They do not start a dedicated server.
 
 ---
 
-## Current state: builds, links, and is proven end to end
+## Historical results for the embedded 1.0.2 build
 
 | Check | Result |
 |---|---|

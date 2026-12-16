@@ -4,14 +4,12 @@ import com.mcsm.helper.core.LinkClient;
 import com.mcsm.helper.core.LinkConfig;
 import com.mcsm.helper.core.Messages;
 import com.mcsm.helper.core.ServerFacade;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -438,54 +436,55 @@ public final class FabricAdapter implements ServerFacade {
 
 	@Override
 	public ExecResult exec(String command) {
-		List<String> output = new ArrayList<>();
-
-		CommandSource capture = new CommandSource() {
-			@Override
-			public void sendSystemMessage(Component message) {
-				output.add(message.getString());
-			}
-
-			@Override
-			public boolean acceptsSuccess() {
-				return true;
-			}
-
-			@Override
-			public boolean acceptsFailure() {
-				return true;
-			}
-
-			@Override
-			public boolean shouldInformAdmins() {
-				return false;
-			}
-		};
-
-		CommandSourceStack stack = server.createCommandSourceStack().withSource(capture);
-		CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
-
+		CommandCapture capture = new CommandCapture();
 		try {
-			// Using the dispatcher rather than performPrefixedCommand is what
-			// makes real success/failure available: execute() returns a result
-			// and throws on a rejected command, whereas the convenience method
-			// swallows both.
-			ParseResults<CommandSourceStack> parsed = dispatcher.parse(stripLeadingSlash(command), stack);
-			int result = dispatcher.execute(parsed);
-			return new ExecResult(output, result > 0);
-		} catch (CommandSyntaxException e) {
-			output.add(e.getMessage());
-			return new ExecResult(output, false);
+			// 26.4 removed getDispatcher(). All 26.x versions deliver command
+			// results to the source callback, including for a prefixed command.
+			CommandSourceStack stack = server.createCommandSourceStack()
+					.withSource(capture).withCallback(capture);
+			server.getCommands().performPrefixedCommand(stack, command.trim());
+			return capture.result();
 		} catch (Throwable t) {
 			log.debug("MCSM helper: command '{}' failed", command, t);
-			output.add(String.valueOf(t.getMessage()));
-			return new ExecResult(output, false);
+			capture.output.add(String.valueOf(t.getMessage()));
+			return new ExecResult(capture.output, false);
 		}
 	}
 
-	private static String stripLeadingSlash(String command) {
-		String trimmed = command.trim();
-		return trimmed.startsWith("/") ? trimmed.substring(1) : trimmed;
+	static final class CommandCapture implements CommandSource, CommandResultCallback {
+		private final List<String> output = new ArrayList<>();
+		private boolean success;
+
+		@Override
+		public void onResult(boolean successful, int value) {
+			// A syntax error can produce no callback. Forked commands can
+			// produce several, and a successful query can return zero.
+			success |= successful;
+		}
+
+		@Override
+		public void sendSystemMessage(Component message) {
+			output.add(message.getString());
+		}
+
+		@Override
+		public boolean acceptsSuccess() {
+			return true;
+		}
+
+		@Override
+		public boolean acceptsFailure() {
+			return true;
+		}
+
+		@Override
+		public boolean shouldInformAdmins() {
+			return false;
+		}
+
+		ExecResult result() {
+			return new ExecResult(output, success);
+		}
 	}
 
 	private static double nanosToMillis(double nanos) {

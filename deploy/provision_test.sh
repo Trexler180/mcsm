@@ -256,6 +256,25 @@ test_apply_converges_and_is_idempotent() {
     assert_not_contains "$(calls)" "reload nginx" "no reload when nothing changed"
 }
 
+test_helper_update_restarts_only_agent_and_detects_unsigned_override() {
+    new_host
+    run apply
+    local file="$R/etc/systemd/system/mcsm-agent.service.d/40-helper.conf"
+    assert_same "$HERE/systemd/mcsm-agent.service.d/40-helper.conf" "$file" "signed index settings"
+    printf '[Service]\n' > "$file"
+    reset_calls
+    run apply
+    assert_eq "$CODE" 0 "helper update"
+    assert_contains "$(calls)" "systemctl daemon-reload" "reload helper settings"
+    assert_contains "$(calls)" "systemctl restart mcsm-agent.service" "apply helper settings"
+    assert_not_contains "$(calls)" "restart mcsm-api" "leave API alone"
+    echo 'MCSM_HELPER_INDEX_INSECURE=1' > "$T/state/override-mcsm-agent.service"
+    bash "$T/restart-env" mcsm-agent.service 102
+    run check
+    assert_eq "$CODE" 2 "unsafe override reported"
+    assert_contains "$OUT" "unexpected MCSM_HELPER_INDEX_INSECURE" "explain drift"
+}
+
 test_rejected_nginx_config_is_rolled_back() {
     new_host
     local before

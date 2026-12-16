@@ -39,6 +39,37 @@ index is generated from the uploaded artifacts, and publish both files together.
 
 Consumer: `apps/agent/internal/helpermod`.
 
+### Automated releases
+
+Update `mod_version` and the exact targets, then push a tag named
+`helper-v<mod_version>` pointing at the tested source. The release workflow
+builds the jars without credentials, compares the draft uploads to those
+builds and signs the index in the tag-restricted `helper-release` environment.
+Only that environment needs the `HELPER_SIGNING_KEY` secret.
+
+The workflow verifies the previous signed index before preserving its entries.
+It publishes the jars on GitHub Releases and checks anonymous downloads before
+pushing `versions.json` and `versions.json.sig` together to the `helper-index`
+branch. Agents follow the raw branch URL and public key in
+`deploy/systemd/mcsm-agent.service.d/40-helper.conf`. They cache the index for
+up to six hours and reconcile jars on server start. A failed publication
+leaves the previous index active. Inspect any existing draft before retrying.
+
+### Local staging
+
+Run `python build_all.py` in `apps/mod` for the first release. On subsequent
+releases, verify the existing index first and pass `--previous path/to/versions.json`
+to preserve its entries. The default URLs assume a GitHub release tagged
+`helper-v<mod_version>` in `Trexler180/mcsm`. Use `--base-url` for a different
+HTTPS asset directory. New entries go first because deployed agents choose
+the first entry when protocols tie. The script rejects a different artifact
+at an existing URL.
+
+The file under `build/release/<mod_version>/` is a **candidate**. Upload the
+matching jars, verify the downloaded assets against its sizes and hashes,
+then sign and verify the exact index bytes with the release key as above.
+Publish the index and signature together only after those checks pass.
+
 ---
 
 ## Document

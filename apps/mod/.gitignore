@@ -3,5 +3,5 @@
 build/
 build-log.txt
 
-# The built jar is committed, but only the copy the agent embeds
-# (apps/agent/internal/helperjar/mcsm-helper.jar). build/libs is throwaway.
+# Target jars and the staged release index stay under build/.
+__pycache__/
