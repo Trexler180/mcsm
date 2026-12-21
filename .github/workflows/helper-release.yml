@@ -14,21 +14,21 @@ jobs:
     if: github.repository == 'Trexler180/mcsm'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Verify tag and reproduce every target
         working-directory: apps/mod
         run: |
           version=$(sed -n 's/^mod_version=//p' gradle.properties)
           test "$GITHUB_REF_NAME" = "helper-v$version"
           python3 build_all.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: helper-jars
           path: apps/mod/build/release/*/*
@@ -41,12 +41,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: helper-jars
           path: dist
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: apps/agent/go.mod
           cache: false
